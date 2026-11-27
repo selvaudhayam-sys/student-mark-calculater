@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>மாணவர் மதிப்பெண் கணிப்பான்</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 24px;
+      display: grid; place-items: center;
+      font-family: Arial, "Noto Sans Tamil", sans-serif;
+      background: linear-gradient(135deg, #e0f2fe, #eef2ff);
+      color: #172554;
+    }
+    .card {
+      width: min(100%, 440px); background: white; padding: 28px;
+      border-radius: 20px; box-shadow: 0 12px 35px rgba(30, 64, 175, .12);
+    }
+    h1 { margin: 0 0 8px; font-size: 25px; text-align: center; }
+    .sub { text-align: center; color: #64748b; margin: 0 0 24px; }
+    label { display: block; margin: 15px 0 7px; font-weight: 600; }
+    input {
+      width: 100%; padding: 12px 13px; border: 1px solid #cbd5e1;
+      border-radius: 10px; font-size: 16px; outline: none;
+    }
+    input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px #dbeafe; }
+    button {
+      width: 100%; margin-top: 22px; padding: 13px; border: 0;
+      border-radius: 10px; background: #2563eb; color: white;
+      font-size: 17px; font-weight: 700; cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    .result {
+      display: none; margin-top: 22px; padding: 18px;
+      border-radius: 12px; background: #eff6ff; line-height: 1.9;
+    }
+    .total { font-size: 28px; font-weight: 800; color: #1d4ed8; }
+    .error { color: #b91c1c; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>மாணவர் மதிப்பெண் கணிப்பான்</h1>
+    <p class="sub">Student Mark Calculator</p>
+
+    <label for="student">மாணவர் பெயர்</label>
+    <input id="student" type="text" placeholder="மாணவர் பெயரை உள்ளிடவும்">
+
+    <label for="mark1">தமிழ் (100)</label>
+    <input id="mark1" type="number" min="0" max="100" placeholder="மதிப்பெண்">
+
+    <label for="mark2">ஆங்கிலம் (100)</label>
+    <input id="mark2" type="number" min="0" max="100" placeholder="மதிப்பெண்">
+
+    <label for="mark3">கணிதம் (100)</label>
+    <input id="mark3" type="number" min="0" max="100" placeholder="மதிப்பெண்">
+
+    <button type="button" onclick="calculate()">மதிப்பெண்ணைக் கணக்கிடு</button>
+    <p id="error" class="error" role="alert"></p>
+
+    <section id="result" class="result" aria-live="polite">
+      <div id="studentName"></div>
+      <div class="total" id="total"></div>
+      <div id="average"></div>
+      <div id="grade"></div>
+      <div id="status"></div>
+    </section>
+  </main>
+
+  <script>
+    function calculate() {
+      const name = document.getElementById('student').value.trim();
+      const fields = ['mark1', 'mark2', 'mark3'];
+      const marks = fields.map(id => document.getElementById(id).value);
+      const error = document.getElementById('error');
+      const result = document.getElementById('result');
+      error.textContent = '';
+      result.style.display = 'none';
+
+      if (!name) {
+        error.textContent = 'மாணவர் பெயரை உள்ளிடவும்.';
+        return;
+      }
+      if (marks.some(value => value === '')) {
+        error.textContent = 'மூன்று பாடங்களுக்குமான மதிப்பெண்களையும் உள்ளிடவும்.';
+        return;
+      }
+      const numbers = marks.map(Number);
+      if (numbers.some(mark => !Number.isFinite(mark) || mark < 0 || mark > 100)) {
+        error.textContent = 'ஒவ்வொரு மதிப்பெண்ணும் 0 முதல் 100 வரை இருக்க வேண்டும்.';
+        return;
+      }
+
+      const total = numbers.reduce((sum, mark) => sum + mark, 0);
+      const average = total / numbers.length;
+      let grade = 'F';
+      if (average >= 90) grade = 'A+';
+      else if (average >= 80) grade = 'A';
+      else if (average >= 70) grade = 'B';
+      else if (average >= 60) grade = 'C';
+      else if (average >= 50) grade = 'D';
+
+      document.getElementById('studentName').textContent = 'மாணவர்: ' + name;
+      document.getElementById('total').textContent = 'மொத்தம்: ' + total + ' / 300';
+      document.getElementById('average').textContent = 'சராசரி: ' + average.toFixed(2) + '%';
+      document.getElementById('grade').textContent = 'தரம்: ' + grade;
+      document.getElementById('status').textContent =
+        numbers.some(mark => mark < 35) ? 'நிலை: தேர்ச்சி பெறவில்லை' : 'நிலை: தேர்ச்சி';
+      result.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
